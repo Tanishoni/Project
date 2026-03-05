@@ -1,0 +1,33 @@
+
+🔍 Features
+Technical Indicators Generated
+IndicatorDescriptionMA 7 / 20 / 50Moving AveragesBollinger BandsUpper / Lower bands (20-day)RSI (14)Relative Strength IndexMACDMoving Avg Convergence DivergenceLag FeaturesPast prices (1,2,3,5 days)Volatility10-day rolling std deviation
+Models Used
+ModelTypeNotesLinear RegressionClassical MLFast baseline modelRandom ForestEnsemble ML100 trees, handles non-linearLSTMDeep LearningRequires TensorFlow
+
+📊 Outputs
+After running, the following files are generated:
+FileDescriptionpredictions_plot.pngActual vs predicted price charttechnical_indicators.pngRSI, MACD, Bollinger Band chartsmodel_comparison.pngRMSE & R² bar chart for all modelsmodel_summary.csvMetrics table (RMSE, MAE, R²)
+
+🎯 Metrics Explained
+
+RMSE — Root Mean Squared Error (lower = better)
+MAE  — Mean Absolute Error (lower = better)
+R²   — Coefficient of Determination (closer to 1 = better)
+
+
+🔧 Customisation
+In stock_prediction.py, change the ticker and date range:
+pythonTICKER = "AAPL"   # Change to TSLA, GOOGL, MSFT, etc.
+
+
+If yfinance is not installed, the script auto-generates synthetic data so you can still run and test everything.
+
+
+📦 Dependencies
+
+numpy, pandas — Data handling
+scikit-learn    — Linear Regression, Random Forest, metrics
+matplotlib      — Plotting
+yfinance        — Live Yahoo Finance data (optional)
+tensorflow      — LSTM model (optional)
