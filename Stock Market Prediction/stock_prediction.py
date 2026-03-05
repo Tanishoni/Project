@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import warnings
+import os
 warnings.filterwarnings('ignore')
 
 from sklearn.linear_model import LinearRegression
@@ -36,12 +37,12 @@ except ImportError:
 def load_stock_data(ticker="AAPL", start="2018-01-01", end="2023-12-31"):
     """Download real data via yfinance, or generate synthetic data."""
     if YFINANCE_AVAILABLE:
-        print(f"\n📥 Downloading {ticker} data from Yahoo Finance...")
+        print(f"\n Downloading {ticker} data from Yahoo Finance...")
         df = yf.download(ticker, start=start, end=end)
         df.reset_index(inplace=True)
-        print(f"✅ Downloaded {len(df)} rows")
+        print(f"Downloaded {len(df)} rows")
     else:
-        print("\n⚙️  Generating synthetic stock data...")
+        print("\n  Generating synthetic stock data...")
         np.random.seed(42)
         dates = pd.date_range(start=start, end=end, freq='B')
         n = len(dates)
@@ -58,13 +59,11 @@ def load_stock_data(ticker="AAPL", start="2018-01-01", end="2023-12-31"):
             'Close':  prices,
             'Volume': np.random.randint(50_000_000, 150_000_000, n)
         })
-        print(f"✅ Generated {len(df)} synthetic rows")
+        print(f" Generated {len(df)} synthetic rows")
     return df
 
 
-# ============================================================
 # 2.  FEATURE ENGINEERING
-# ============================================================
 
 def add_technical_indicators(df):
     """Add Moving Averages, RSI, MACD, Bollinger Bands."""
@@ -109,9 +108,7 @@ def add_technical_indicators(df):
     return df
 
 
-# ============================================================
 # 3.  HELPER — METRICS
-# ============================================================
 
 def print_metrics(name, y_true, y_pred):
     mse  = mean_squared_error(y_true, y_pred)
@@ -127,13 +124,11 @@ def print_metrics(name, y_true, y_pred):
     return {'Model': name, 'RMSE': rmse, 'MAE': mae, 'R2': r2}
 
 
-# ============================================================
 # 4.  MODELS
-# ============================================================
 
-# ── 4a. Linear Regression ────────────────────────────────────
+#  4a. Linear Regression
 def run_linear_regression(X_train, X_test, y_train, y_test):
-    print("\n🔵 Training Linear Regression...")
+    print("\n Training Linear Regression...")
     scaler = MinMaxScaler()
     Xtr = scaler.fit_transform(X_train)
     Xte = scaler.transform(X_test)
@@ -144,7 +139,7 @@ def run_linear_regression(X_train, X_test, y_train, y_test):
     return print_metrics("Linear Regression", y_test, preds), preds
 
 
-# ── 4b. Random Forest ────────────────────────────────────────
+#  4b. Random Forest
 def run_random_forest(X_train, X_test, y_train, y_test):
     print("\n🌲 Training Random Forest...")
     model = RandomForestRegressor(n_estimators=100, random_state=42, n_jobs=-1)
@@ -153,13 +148,13 @@ def run_random_forest(X_train, X_test, y_train, y_test):
     return print_metrics("Random Forest", y_test, preds), preds
 
 
-# ── 4c. LSTM ─────────────────────────────────────────────────
+#  4c. LSTM
 def run_lstm(df, look_back=60):
     if not LSTM_AVAILABLE:
-        print("\n⚠️  Skipping LSTM (TensorFlow not available)")
+        print("\n Skipping LSTM (TensorFlow not available)")
         return None, None
 
-    print("\n🧠 Training LSTM...")
+    print("\n Training LSTM...")
     scaler = MinMaxScaler()
     scaled = scaler.fit_transform(df[['Close']])
 
@@ -192,9 +187,8 @@ def run_lstm(df, look_back=60):
     return print_metrics("LSTM", y_true, preds), (y_true, preds)
 
 
-# ============================================================
 # 5.  VISUALISATION
-# ============================================================
+#
 
 def plot_predictions(dates_test, y_test, preds_lr, preds_rf, ticker):
     plt.figure(figsize=(14, 6))
@@ -205,8 +199,8 @@ def plot_predictions(dates_test, y_test, preds_lr, preds_rf, ticker):
     plt.xlabel('Date'); plt.ylabel('Price (USD)')
     plt.legend(); plt.grid(alpha=0.3); plt.tight_layout()
     plt.savefig('/mnt/user-data/outputs/stock_prediction/predictions_plot.png', dpi=150)
-    plt.close()
-    print("\n📊 Prediction plot saved.")
+    # plt.close()
+    print("\n Prediction plot saved.")
 
 
 def plot_technical_indicators(df, ticker):
@@ -238,8 +232,8 @@ def plot_technical_indicators(df, ticker):
     fig.suptitle(f'{ticker} — Technical Indicators', fontsize=15, y=1.01)
     plt.tight_layout()
     plt.savefig('/mnt/user-data/outputs/stock_prediction/technical_indicators.png', dpi=150)
-    plt.close()
-    print("📈 Technical indicators plot saved.")
+    # plt.close()
+    print(" Technical indicators plot saved.")
 
 
 def plot_metrics_comparison(results):
@@ -260,19 +254,22 @@ def plot_metrics_comparison(results):
         ax.grid(axis='y', alpha=0.3)
     plt.tight_layout()
     plt.savefig('/mnt/user-data/outputs/stock_prediction/model_comparison.png', dpi=150)
-    plt.close()
-    print("📉 Model comparison plot saved.")
+    # plt.close()
+    print(" Model comparison plot saved.")
 
 
-# ============================================================
 # 6.  MAIN PIPELINE
-# ============================================================
+
 
 def main():
     TICKER = "AAPL"
     print("=" * 55)
-    print("   📈 STOCK MARKET PRICE PREDICTION SYSTEM")
+    print("   STOCK MARKET PRICE PREDICTION SYSTEM")
     print("=" * 55)
+
+    # Create output directory if it doesn't exist
+    output_dir = '/mnt/user-data/outputs/stock_prediction/'
+    os.makedirs(output_dir, exist_ok=True)
 
     # Load & engineer features
     df_raw = load_stock_data(ticker=TICKER)
@@ -284,7 +281,7 @@ def main():
     # Plot technical indicators
     plot_technical_indicators(df, TICKER)
 
-    # ── Prepare ML features ──────────────────────────────────
+    #  Prepare ML features ──────────────────────────────────
     feature_cols = ['Open', 'High', 'Low', 'Volume',
                     'MA_7', 'MA_20', 'MA_50',
                     'RSI', 'MACD', 'MACD_signal',
@@ -302,7 +299,7 @@ def main():
 
     print(f"\nTrain size: {len(X_train)} | Test size: {len(X_test)}")
 
-    # ── Run models ───────────────────────────────────────────
+    #  Run models 
     results = []
 
     metrics_lr, preds_lr = run_linear_regression(X_train, X_test, y_train, y_test)
@@ -315,21 +312,21 @@ def main():
     if lstm_result:
         results.append(lstm_result)
 
-    # ── Visualise ────────────────────────────────────────────
+    #  Visualise 
     plot_predictions(dates_test, y_test, preds_lr, preds_rf, TICKER)
     plot_metrics_comparison(results)
 
-    # ── Summary table ────────────────────────────────────────
+    #  Summary table 
     print("\n" + "=" * 55)
-    print("   📋 FINAL MODEL COMPARISON")
+    print("    FINAL MODEL COMPARISON")
     print("=" * 55)
     summary = pd.DataFrame(results)
     print(summary.to_string(index=False))
 
     # Save summary CSV
     summary.to_csv('/mnt/user-data/outputs/stock_prediction/model_summary.csv', index=False)
-    print("\n✅ model_summary.csv saved.")
-    print("\n🎉 All done! Check the output folder for plots and CSV.")
+    print("\n model_summary.csv saved.")
+    print("\n All done! Check the output folder for plots and CSV.")
 
 
 if __name__ == "__main__":
